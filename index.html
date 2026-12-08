@@ -2001,9 +2001,10 @@
   let viewMode = 'auto';
   try { viewMode = localStorage.getItem('bateria_zero_view') || 'auto'; } catch (_) {}
 
-  // CSS responsivo + ajuste de tela + tooltip interativo
   const style = document.createElement('style');
   style.textContent = `
+    body { top: 0 !important; }
+    .goog-te-banner-frame, iframe.goog-te-banner-frame, .VIpgJd-ZVi9od-ORHb-OEVmcd, #goog-gt-tt { display: none !important; }
     body.portal-view-tablet { max-width: 840px !important; margin: 0 auto !important; overflow-x: hidden; }
     body.portal-view-mobile { max-width: 430px !important; margin: 0 auto !important; overflow-x: hidden; }
     body.portal-view-mobile .grid, body.portal-view-mobile [class*="grid-cols-"] { grid-template-columns: 1fr !important; }
@@ -2051,54 +2052,20 @@
     ['Gravar vídeo (.webm)', 'Record video (.webm)'],
     ['Gravar Vídeo', 'Record Video'],
     ['Aumenta +2 BPM a cada 4 compassos concluídos', 'Increases +2 BPM every 4 completed measures'],
-    ['Zerar estrelas e músicas concluídas', 'Reset stars and completed songs'],
-    ['Zerar progresso salvo neste navegador', 'Reset progress saved in this browser'],
-    ['Salvar seu progresso em arquivo JSON', 'Save your progress to JSON file'],
     ['Metrônomo', 'Metronome'],
     ['Velocidade', 'Speed'],
     ['Módulo', 'Module'],
     ['Nível', 'Level'],
-    ['Repetir', 'Repeat'],
-    ['Parar', 'Stop'],
-    ['Pausar', 'Pause'],
-    ['Tocar', 'Play'],
-    ['Catálogo', 'Catalog'],
-    ['Praticar', 'Practice'],
-    ['Exercício', 'Exercise'],
-    ['Exercícios', 'Exercises'],
-    ['Rudimento', 'Rudiment'],
-    ['Rudimentos', 'Rudiments'],
-    ['Virada', 'Fill'],
-    ['Viradas', 'Fills'],
-    ['Música', 'Song'],
-    ['Músicas', 'Songs'],
-    ['Curta', 'Short'],
-    ['Média', 'Medium'],
-    ['Longa', 'Long'],
-    ['Fácil', 'Easy'],
-    ['Difícil', 'Hard'],
     ['Bumbo', 'Kick'],
     ['Caixa', 'Snare'],
     ['Chimbal', 'Hi-Hat'],
     ['Prato de Ataque', 'Crash'],
     ['Prato de Condução', 'Ride'],
     ['Surdo', 'Floor Tom'],
-    ['Direita', 'Right'],
-    ['Esquerda', 'Left'],
     ['Semínimas', 'Quarter Notes'],
     ['Colcheias', 'Eighth Notes'],
     ['Semicolcheias', 'Sixteenth Notes'],
-    ['Tercinas', 'Triplets'],
-    ['Acentos', 'Accents'],
-    ['Buscar', 'Search'],
-    ['Filtrar', 'Filter'],
-    ['Limpar', 'Clear'],
-    ['Exportar', 'Export'],
-    ['Importar', 'Import'],
-    ['Configurações', 'Settings'],
-    ['Volume', 'Volume'],
-    ['Guia', 'Guide'],
-    ['Silenciar', 'Mute']
+    ['Tercinas', 'Triplets']
   ];
 
   const origText = new WeakMap();
@@ -2129,6 +2096,45 @@
     }
   }
 
+  function setGoogTransCookie(val) {
+    if (val) {
+      document.cookie = 'googtrans=' + val + ';path=/';
+      document.cookie = 'googtrans=' + val + ';domain=' + location.hostname + ';path=/';
+    } else {
+      document.cookie = 'googtrans=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/';
+      document.cookie = 'googtrans=;expires=Thu, 01 Jan 1970 00:00:00 GMT;domain=' + location.hostname + ';path=/';
+    }
+  }
+
+  function loadGoogleTranslate() {
+    document.querySelectorAll('canvas, svg, .ex-code, .font-mono').forEach((el) => {
+      el.setAttribute('translate', 'no');
+    });
+    if (!document.getElementById('google_translate_element')) {
+      const gtDiv = document.createElement('div');
+      gtDiv.id = 'google_translate_element';
+      gtDiv.style.display = 'none';
+      document.body.appendChild(gtDiv);
+    }
+    setGoogTransCookie('/pt/en');
+    window.googleTranslateElementInit = function () {
+      if (window.google && window.google.translate) {
+        new window.google.translate.TranslateElement({
+          pageLanguage: 'pt',
+          includedLanguages: 'en,pt',
+          autoDisplay: false
+        }, 'google_translate_element');
+      }
+    };
+    if (!document.getElementById('gt-script-loader')) {
+      const s = document.createElement('script');
+      s.id = 'gt-script-loader';
+      s.src = 'https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
+      s.async = true;
+      document.head.appendChild(s);
+    }
+  }
+
   function applyViewMode(mode) {
     viewMode = mode;
     document.body.classList.remove('portal-view-desktop', 'portal-view-tablet', 'portal-view-mobile');
@@ -2144,7 +2150,8 @@
   function createPill() {
     const box = document.createElement('div');
     box.id = 'portal-lang-pill';
-    box.style.cssText = 'position:fixed;bottom:12px;right:12px;z-index:9999;display:flex;flex-wrap:wrap;gap:4px;background:#0f172a;border:1px solid rgba(148,163,184,0.35);padding:4px;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,0.45);font-family:sans-serif;';
+    box.setAttribute('translate', 'no');
+    box.style.cssText = 'position:fixed;bottom:14px;right:14px;z-index:9999;display:flex;flex-wrap:wrap;align-items:center;gap:4px;background:#0f172a;border:1px solid rgba(245,158,11,0.5);padding:5px 7px;border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,0.5);font-family:sans-serif;';
 
     const vmodes = [
       ['auto', 'Auto', 'Ajuste automático / Auto'],
@@ -2163,23 +2170,25 @@
     });
 
     const sep = document.createElement('span');
-    sep.style.cssText = 'width:1px;background:rgba(148,163,184,0.3);margin:2px;';
+    sep.style.cssText = 'width:1px;height:18px;background:rgba(148,163,184,0.3);margin:0 3px;';
     box.appendChild(sep);
 
     const mkLangBtn = (code, label) => {
       const b = document.createElement('button');
       b.textContent = label;
-      b.style.cssText = `border:none;border-radius:7px;padding:5px 8px;font-size:11px;font-weight:700;cursor:pointer;background:${lang === code ? '#f59e0b' : 'transparent'};color:${lang === code ? '#0b0f19' : '#cbd5e1'};`;
+      b.style.cssText = `border:none;border-radius:7px;padding:5px 10px;font-size:12px;font-weight:700;cursor:pointer;background:${lang === code ? '#f59e0b' : 'transparent'};color:${lang === code ? '#0b0f19' : '#cbd5e1'};`;
       b.onclick = () => {
         try { localStorage.setItem('bateria_zero_lang', code); } catch (_) {}
+        if (code === 'pt') setGoogTransCookie('');
+        else setGoogTransCookie('/pt/en');
         const u = new URL(window.location.href);
         u.searchParams.set('lang', code);
         window.location.href = u.toString();
       };
       return b;
     };
-    box.appendChild(mkLangBtn('pt', '🇧🇷 PT'));
-    box.appendChild(mkLangBtn('en', '🇺🇸 EN'));
+    box.appendChild(mkLangBtn('pt', '🇧🇷 Português'));
+    box.appendChild(mkLangBtn('en', '🇺🇸 Read in English'));
     document.body.appendChild(box);
     applyViewMode(viewMode);
   }
@@ -2188,6 +2197,7 @@
     const tipBox = document.createElement('div');
     tipBox.id = 'portal-hover-tip';
     tipBox.className = 'hidden';
+    tipBox.setAttribute('translate', 'no');
     document.body.appendChild(tipBox);
 
     function getTipFor(el) {
@@ -2263,12 +2273,15 @@
     if (lang === 'en') {
       document.documentElement.lang = 'en';
       applyToNode(document.body);
+      loadGoogleTranslate();
       const obs = new MutationObserver((muts) => {
         muts.forEach((m) => m.addedNodes.forEach((n) => {
           if (n.nodeType === 1) applyToNode(n);
         }));
       });
       obs.observe(document.body, { childList: true, subtree: true });
+    } else {
+      setGoogTransCookie('');
     }
   }
 
