@@ -2153,6 +2153,21 @@
     box.setAttribute('translate', 'no');
     box.style.cssText = 'position:fixed;bottom:14px;right:14px;z-index:9999;display:flex;flex-wrap:wrap;align-items:center;gap:4px;background:#0f172a;border:1px solid rgba(245,158,11,0.5);padding:5px 7px;border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,0.5);font-family:sans-serif;';
 
+    const portalLink = document.createElement('a');
+    portalLink.href = lang === 'en'
+      ? 'https://welles-abreu.github.io/portal-bateria-iniciantes/?lang=en'
+      : 'https://welles-abreu.github.io/portal-bateria-iniciantes/';
+    portalLink.textContent = lang === 'en' ? '🥁 Drum Portal' : '🥁 Portal de Bateria';
+    portalLink.title = lang === 'en'
+      ? 'Open the Bateria Zero Beginner Learning Portal'
+      : 'Acessar o Portal de Aprendizagem Bateria Zero';
+    portalLink.style.cssText = 'display:inline-flex;align-items:center;text-decoration:none;border-radius:7px;padding:5px 10px;font-size:12px;font-weight:700;background:#10b981;color:#0b0f19;';
+    box.appendChild(portalLink);
+
+    const sep0 = document.createElement('span');
+    sep0.style.cssText = 'width:1px;height:18px;background:rgba(148,163,184,0.3);margin:0 3px;';
+    box.appendChild(sep0);
+
     const vmodes = [
       ['auto', 'Auto', 'Ajuste automático / Auto'],
       ['desktop', '🖥️', 'Tela PC / Desktop'],
