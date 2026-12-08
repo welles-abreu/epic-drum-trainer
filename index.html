@@ -2,50 +2,59 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <title>Epic (Faith No More) — Drum Trainer Studio</title>
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
     * { box-sizing: border-box; }
+    button, input, select { touch-action: manipulation; }
     .step-cell { transition: transform 0.06s ease, background-color 0.06s ease; }
-    .step-active { transform: scale(1.12); box-shadow: 0 0 0 2px var(--primary); z-index: 10; }
-    .drum-pad { transition: transform 0.06s ease, filter 0.06s ease; cursor: pointer; user-select: none; }
-    .drum-pad.hit { transform: scale(1.09); filter: brightness(1.35); }
+    .step-active { transform: scale(1.1); box-shadow: 0 0 0 2px var(--primary); z-index: 10; }
+    .drum-pad { transition: transform 0.06s ease, filter 0.06s ease; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+    .drum-pad.hit { transform: scale(1.07); filter: brightness(1.35); }
+    .timeline-grid { display: grid; gap: 3px; grid-template-columns: repeat(11, minmax(0, 1fr)); }
+    @media (min-width: 640px) {
+      .timeline-grid { gap: 2px; grid-template-columns: repeat(22, minmax(0, 1fr)); }
+    }
+    @media (min-width: 1024px) {
+      .timeline-grid { gap: 2px; grid-template-columns: repeat(53, minmax(0, 1fr)); }
+    }
+    .pseudo-fullscreen { position: fixed !important; inset: 0 !important; z-index: 9999 !important; background: var(--background) !important; display: flex !important; align-items: center !important; justify-content: center !important; padding: 8px !important; border-radius: 0 !important; }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
   </style>
 </head>
-<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-3 md:p-4 m-0 select-none">
-  <div class="max-w-7xl mx-auto space-y-3">
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-2 sm:p-3 md:p-4 m-0 select-none">
+  <div class="max-w-7xl mx-auto space-y-2.5 sm:space-y-3">
 
     <!-- HEADER & MODO DA MÚSICA -->
-    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center font-bold text-lg shadow">
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-2.5 sm:p-3 flex flex-col md:flex-row md:items-center md:justify-between gap-2.5 sm:gap-3">
+      <div class="flex items-start sm:items-center gap-2.5 sm:gap-3">
+        <div class="w-10 h-10 shrink-0 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center font-bold text-lg shadow">
           🥁
         </div>
-        <div>
-          <div class="flex items-center gap-2 flex-wrap">
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
             <h1 class="text-base md:text-lg font-bold tracking-tight">EPIC — Faith No More</h1>
-            <span class="text-xs px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium">Mike Bordin • 87 BPM • 4/4</span>
-            <span id="totalBarsBadge" class="text-xs px-2 py-0.5 rounded-full border border-[var(--border)] text-[var(--muted-foreground)] font-mono">106 Compassos (4:52)</span>
+            <span class="text-[11px] sm:text-xs px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium">Mike Bordin • 87 BPM • 4/4</span>
+            <span id="totalBarsBadge" class="text-[11px] sm:text-xs px-2 py-0.5 rounded-full border border-[var(--border)] text-[var(--muted-foreground)] font-mono">106 Compassos (4:52)</span>
           </div>
-          <p class="text-xs text-[var(--muted-foreground)]">Treinador Interativo por Compasso com Partitura em Tempo Real, Vídeo &amp; Play-Along Completo</p>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Treinador Interativo por Compasso com Partitura em Tempo Real, Vídeo &amp; Play-Along Completo</p>
         </div>
       </div>
 
       <!-- Alternância Simplificada vs Original -->
-      <div class="flex items-center gap-2 flex-wrap">
-        <div class="inline-flex rounded-lg border border-[var(--border)] p-0.5 bg-[var(--background)] text-xs">
-          <button id="btnModeSimplified" onclick="setDifficulty('simplified')" class="px-3 py-1.5 rounded-md font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] transition">
-            ★ Versão Simplificada
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full md:w-auto">
+        <div class="grid grid-cols-2 sm:inline-flex rounded-lg border border-[var(--border)] p-0.5 bg-[var(--background)] text-xs">
+          <button id="btnModeSimplified" onclick="setDifficulty('simplified')" class="px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-md font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] transition text-center">
+            ★ Simplificada
           </button>
-          <button id="btnModeOriginal" onclick="setDifficulty('original')" class="px-3 py-1.5 rounded-md font-semibold text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition">
-            🔥 Original (Mike Bordin)
+          <button id="btnModeOriginal" onclick="setDifficulty('original')" class="px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-md font-semibold text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition text-center">
+            🔥 Original
           </button>
         </div>
 
-        <button id="btnRecordVideo" onclick="toggleVideoRecording()" class="text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] font-medium flex items-center gap-1.5 transition" title="Gravar vídeo (.webm) do monitor visual + áudio do treino">
+        <button id="btnRecordVideo" onclick="toggleVideoRecording()" class="text-xs px-3 py-2 sm:py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] font-medium flex items-center justify-center gap-1.5 transition" title="Gravar vídeo (.webm) do monitor visual + áudio do treino">
           <span id="recordDot" class="w-2 h-2 rounded-full bg-[var(--error)]"></span>
           <span id="recordLabel">Gravar Vídeo (.webm)</span>
         </button>
@@ -53,52 +62,51 @@
     </header>
 
     <!-- BARRA DE TRANSPORTE PRINCIPAL & AJUSTES DE TEMPO -->
-    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-3">
-      <div class="flex flex-wrap items-center justify-between gap-3">
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-2.5 sm:p-3 space-y-2.5 sm:space-y-3">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5 sm:gap-3">
         <!-- Botões de Play / Pause / Stop / Compassos -->
-        <div class="flex items-center gap-1.5 flex-wrap">
-          <button onclick="jumpToMeasure(1)" class="px-2.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-xs font-mono" title="Voltar ao Compasso 1">⏮ C.1</button>
-          <button onclick="stepMeasure(-1)" class="px-2.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-xs font-mono" title="Compasso Anterior">◀ Comp</button>
-          <button id="btnPlayPause" onclick="togglePlay()" class="px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-bold text-xs md:text-sm flex items-center gap-2 shadow hover:opacity-95 transition">
-            <span id="playIcon">▶</span> <span id="playText">TOCAR (Espaço)</span>
+        <div class="grid grid-cols-5 sm:flex sm:items-center gap-1.5 w-full lg:w-auto">
+          <button onclick="jumpToMeasure(1)" class="px-2 py-2.5 sm:px-2.5 sm:py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-xs font-mono text-center" title="Voltar ao Compasso 1">⏮ C.1</button>
+          <button onclick="stepMeasure(-1)" class="px-2 py-2.5 sm:px-2.5 sm:py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-xs font-mono text-center" title="Compasso Anterior">◀ Comp</button>
+          <button id="btnPlayPause" onclick="togglePlay()" class="col-span-3 sm:col-span-1 px-3 sm:px-4 py-2.5 sm:py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-bold text-xs md:text-sm flex items-center justify-center gap-1.5 sm:gap-2 shadow hover:opacity-95 transition">
+            <span id="playIcon">▶</span> <span id="playText">TOCAR</span>
           </button>
-          <button onclick="stopPlayback()" class="px-2.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-xs font-mono" title="Parar e voltar ao início da seleção">⏹ Parar</button>
-          <button onclick="stepMeasure(1)" class="px-2.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-xs font-mono" title="Próximo Compasso">Comp ▶</button>
+          <button onclick="stopPlayback()" class="col-span-2 sm:col-span-1 px-2 py-2.5 sm:px-2.5 sm:py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-xs font-mono text-center" title="Parar e voltar ao início da seleção">⏹ Parar</button>
+          <button onclick="stepMeasure(1)" class="col-span-3 sm:col-span-1 px-2 py-2.5 sm:px-2.5 sm:py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-xs font-mono text-center" title="Próximo Compasso">Comp ▶</button>
         </div>
 
         <!-- Modo de Reprodução (Música Completa / Seção / Compasso) -->
-        <div class="flex items-center gap-1.5 flex-wrap text-xs">
-          <span class="text-[var(--muted-foreground)] font-medium">Modo:</span>
-          <select id="playScopeSelect" onchange="setPlayScope(this.value)" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] font-medium">
-            <option value="full">🎵 Música Completa (Compassos 1–106 • Play-Along)</option>
+        <div class="flex flex-wrap items-center gap-1.5 text-xs w-full lg:w-auto">
+          <select id="playScopeSelect" onchange="setPlayScope(this.value)" class="flex-1 sm:flex-none min-w-[200px] px-2.5 py-2 sm:py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] font-medium">
+            <option value="full">🎵 Música Completa (1–106 • Play-Along)</option>
             <option value="section">🔁 Loop da Seção Atual</option>
-            <option value="bar">🎯 Loop de 1 Compasso (Foco Intenso)</option>
+            <option value="bar">🎯 Loop de 1 Compasso</option>
           </select>
 
-          <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] cursor-pointer" title="Contagem de 4 tempos antes de iniciar">
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-2 sm:py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] cursor-pointer" title="Contagem de 4 tempos antes de iniciar">
             <input type="checkbox" id="chkCountIn" checked class="accent-[var(--primary)]" />
-            <span>Contagem (1-2-3-4)</span>
+            <span>Contagem</span>
           </label>
 
-          <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] cursor-pointer" title="Aumenta +2 BPM a cada 4 compassos concluídos">
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-2 sm:py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] cursor-pointer" title="Aumenta +2 BPM a cada 4 compassos concluídos">
             <input type="checkbox" id="chkAutoSpeed" class="accent-[var(--primary)]" />
             <span>Auto +2 BPM</span>
           </label>
         </div>
 
         <!-- Contador Digital Ao Vivo -->
-        <div class="flex items-center gap-2 bg-[var(--background)] border border-[var(--border)] rounded-lg px-3 py-1.5 font-mono">
+        <div class="grid grid-cols-3 lg:flex items-center gap-2 bg-[var(--background)] border border-[var(--border)] rounded-lg px-2.5 sm:px-3 py-1.5 font-mono w-full lg:w-auto">
           <div class="text-center pr-2 border-r border-[var(--border)]">
-            <div class="text-xs text-[var(--muted-foreground)]">COMPASSO</div>
-            <div id="hudMeasure" class="text-sm md:text-base font-bold text-[var(--primary)]">001 / 106</div>
+            <div class="text-[10px] sm:text-xs text-[var(--muted-foreground)]">COMPASSO</div>
+            <div id="hudMeasure" class="text-xs sm:text-sm md:text-base font-bold text-[var(--primary)]">001 / 106</div>
           </div>
           <div class="text-center pr-2 border-r border-[var(--border)]">
-            <div class="text-xs text-[var(--muted-foreground)]">TEMPO</div>
-            <div id="hudBeat" class="text-sm md:text-base font-bold">1 . e . &amp; . a</div>
+            <div class="text-[10px] sm:text-xs text-[var(--muted-foreground)]">TEMPO</div>
+            <div id="hudBeat" class="text-xs sm:text-sm md:text-base font-bold truncate">1 [ 1 ]</div>
           </div>
           <div class="text-center">
-            <div class="text-xs text-[var(--muted-foreground)]">CRONÔMETRO</div>
-            <div id="hudTime" class="text-sm md:text-base font-bold tabular-nums">0:00 / 4:52</div>
+            <div class="text-[10px] sm:text-xs text-[var(--muted-foreground)]">CRONÔMETRO</div>
+            <div id="hudTime" class="text-xs sm:text-sm md:text-base font-bold tabular-nums">0:00 / 4:52</div>
           </div>
         </div>
       </div>
@@ -106,50 +114,51 @@
       <!-- Controle de BPM, Presets de Velocidade & Mixer -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 pt-2 border-t border-[var(--card-border)] items-center text-xs">
         <!-- Slider BPM -->
-        <div class="lg:col-span-6 flex flex-wrap items-center gap-2">
-          <span class="text-[var(--muted-foreground)] font-medium">Andamento:</span>
-          <button onclick="adjustBpm(-5)" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] font-mono">-5</button>
-          <button onclick="adjustBpm(-1)" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] font-mono">-1</button>
-          <input id="bpmSlider" type="range" min="40" max="130" value="87" oninput="setBpm(this.value)" class="w-28 md:w-36 accent-[var(--primary)]" />
-          <button onclick="adjustBpm(1)" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] font-mono">+1</button>
-          <button onclick="adjustBpm(5)" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] font-mono">+5</button>
-          <span id="bpmReadout" class="font-mono font-bold text-sm px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">87 BPM (100%)</span>
+        <div class="lg:col-span-6 space-y-2 sm:space-y-0 sm:flex sm:flex-wrap sm:items-center sm:gap-2">
+          <div class="flex items-center gap-1.5 w-full sm:w-auto">
+            <span class="text-[var(--muted-foreground)] font-medium hidden sm:inline">Andamento:</span>
+            <button onclick="adjustBpm(-5)" class="px-2.5 py-1.5 sm:py-1 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] font-mono">-5</button>
+            <button onclick="adjustBpm(-1)" class="px-2.5 py-1.5 sm:py-1 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] font-mono">-1</button>
+            <input id="bpmSlider" type="range" min="40" max="130" value="87" oninput="setBpm(this.value)" class="flex-1 sm:w-28 md:w-36 accent-[var(--primary)]" />
+            <button onclick="adjustBpm(1)" class="px-2.5 py-1.5 sm:py-1 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] font-mono">+1</button>
+            <button onclick="adjustBpm(5)" class="px-2.5 py-1.5 sm:py-1 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] font-mono">+5</button>
+          </div>
 
-          <div class="flex items-center gap-1 ml-auto">
-            <button onclick="setBpm(52)" class="px-2 py-1 rounded border border-[var(--border)] hover:bg-[var(--secondary)] font-mono">60%</button>
-            <button onclick="setBpm(65)" class="px-2 py-1 rounded border border-[var(--border)] hover:bg-[var(--secondary)] font-mono">75%</button>
-            <button onclick="setBpm(74)" class="px-2 py-1 rounded border border-[var(--border)] hover:bg-[var(--secondary)] font-mono">85%</button>
-            <button onclick="setBpm(87)" class="px-2 py-1 rounded border border-[var(--primary)] text-[var(--primary)] font-bold font-mono">87 (Orig)</button>
-            <button onclick="tapTempo()" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] font-medium">TAP</button>
+          <div class="flex items-center justify-between sm:justify-start gap-1.5 w-full sm:w-auto sm:ml-auto flex-wrap">
+            <span id="bpmReadout" class="font-mono font-bold text-xs sm:text-sm px-2 py-1 sm:py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">87 BPM (100%)</span>
+            <div class="flex items-center gap-1">
+              <button onclick="setBpm(52)" class="px-2 py-1.5 sm:py-1 rounded border border-[var(--border)] hover:bg-[var(--secondary)] font-mono">60%</button>
+              <button onclick="setBpm(65)" class="px-2 py-1.5 sm:py-1 rounded border border-[var(--border)] hover:bg-[var(--secondary)] font-mono">75%</button>
+              <button onclick="setBpm(74)" class="px-2 py-1.5 sm:py-1 rounded border border-[var(--border)] hover:bg-[var(--secondary)] font-mono">85%</button>
+              <button onclick="setBpm(87)" class="px-2 py-1.5 sm:py-1 rounded border border-[var(--primary)] text-[var(--primary)] font-bold font-mono">87</button>
+              <button onclick="tapTempo()" class="px-2.5 py-1.5 sm:py-1 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] font-medium">TAP</button>
+            </div>
           </div>
         </div>
 
         <!-- Mixer Rápido -->
-        <div class="lg:col-span-6 flex flex-wrap items-center justify-end gap-3">
-          <label class="flex items-center gap-1.5">
-            <input type="checkbox" id="chkDrumsAudio" checked class="accent-[var(--primary)]" />
-            <span>🥁 Bateria Guia</span>
-            <input id="volDrums" type="range" min="0" max="100" value="85" class="w-16 accent-[var(--primary)]" />
+        <div class="lg:col-span-6 grid grid-cols-1 sm:grid-cols-3 lg:flex lg:flex-wrap items-center lg:justify-end gap-2 sm:gap-3 pt-2 lg:pt-0 border-t lg:border-t-0 border-[var(--card-border)]">
+          <label class="flex items-center justify-between sm:justify-start gap-1.5">
+            <span class="flex items-center gap-1.5"><input type="checkbox" id="chkDrumsAudio" checked class="accent-[var(--primary)]" /> 🥁 Bateria</span>
+            <input id="volDrums" type="range" min="0" max="100" value="85" class="w-24 sm:w-16 accent-[var(--primary)]" />
           </label>
-          <label class="flex items-center gap-1.5">
-            <input type="checkbox" id="chkMetronome" checked class="accent-[var(--primary)]" />
-            <span>⏱️ Click</span>
-            <input id="volClick" type="range" min="0" max="100" value="55" class="w-14 accent-[var(--primary)]" />
+          <label class="flex items-center justify-between sm:justify-start gap-1.5">
+            <span class="flex items-center gap-1.5"><input type="checkbox" id="chkMetronome" checked class="accent-[var(--primary)]" /> ⏱️ Click</span>
+            <input id="volClick" type="range" min="0" max="100" value="55" class="w-24 sm:w-14 accent-[var(--primary)]" />
           </label>
-          <label class="flex items-center gap-1.5" title="Riff de Baixo/Teclado sintetizado de Epic para acompanhar os compassos">
-            <input type="checkbox" id="chkBackingSynth" checked class="accent-[var(--primary)]" />
-            <span>🎸 Riff Guia (Baixo/Piano)</span>
-            <input id="volSynth" type="range" min="0" max="100" value="45" class="w-14 accent-[var(--primary)]" />
+          <label class="flex items-center justify-between sm:justify-start gap-1.5" title="Riff de Baixo/Teclado sintetizado de Epic para acompanhar os compassos">
+            <span class="flex items-center gap-1.5"><input type="checkbox" id="chkBackingSynth" checked class="accent-[var(--primary)]" /> 🎸 Riff Guia</span>
+            <input id="volSynth" type="range" min="0" max="100" value="45" class="w-24 sm:w-14 accent-[var(--primary)]" />
           </label>
         </div>
       </div>
     </section>
 
     <!-- MAPA COMPLETO DE COMPASSOS E SEÇÕES (1 A 106) -->
-    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-2">
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-2.5 sm:p-3 space-y-2">
       <div class="flex items-center justify-between gap-2 flex-wrap text-xs">
         <div class="font-semibold flex items-center gap-2">
-          <span>🗺️ Mapa Estrutural por Compasso (Clique em uma seção ou compasso para ir direto):</span>
+          <span>🗺️ Mapa por Compasso (Toque para ir direto):</span>
         </div>
         <div id="currentSectionDesc" class="text-[var(--muted-foreground)] font-medium"></div>
       </div>
@@ -159,11 +168,11 @@
 
       <!-- Linha do Tempo dos 106 Compassos -->
       <div class="pt-1">
-        <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)] mb-1">
-          <span>Linha do Tempo Completa (106 Compassos):</span>
-          <span id="barHoverInfo" class="font-mono">Passe o mouse ou clique em qualquer compasso</span>
+        <div class="flex items-center justify-between gap-2 flex-wrap text-xs text-[var(--muted-foreground)] mb-1.5">
+          <span>Linha do Tempo (106 Compassos):</span>
+          <span id="barHoverInfo" class="font-mono text-[11px]">Toque ou passe o mouse em qualquer compasso</span>
         </div>
-        <div id="barsTimeline" class="grid grid-cols-27 sm:grid-cols-53 gap-0.5"></div>
+        <div id="barsTimeline" class="timeline-grid"></div>
       </div>
     </section>
 
@@ -173,49 +182,53 @@
       <!-- COLUNA ESQUERDA (8 cols): MONITOR DE VÍDEO DA PARTITURA + GRADE EXATA DE TEMPO -->
       <div class="lg:col-span-8 space-y-3">
         <!-- Canvas de Vídeo / Partitura Interativa -->
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-2">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-2.5 sm:p-3 space-y-2">
           <div class="flex items-center justify-between flex-wrap gap-2 text-xs">
-            <div class="flex items-center gap-2">
-              <span class="font-bold text-sm">🎼 Monitor de Vídeo &amp; Partitura Interativa</span>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-bold text-sm">🎼 Monitor de Vídeo &amp; Partitura</span>
               <span id="activePatternTitle" class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium"></span>
             </div>
-            <div class="flex items-center gap-2">
-              <span class="text-[var(--muted-foreground)]">Dica de Manulação:</span>
-              <span id="stickingTip" class="font-mono font-semibold text-[var(--primary)]">Chimbal: Mão Direita (D) | Caixa: Mão Esquerda (E)</span>
-              <button onclick="toggleFullscreenCanvas()" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)]" title="Tela Cheia">⛶ Tela Cheia</button>
+            <div class="flex items-center gap-2 flex-wrap w-full sm:w-auto justify-between sm:justify-end">
+              <div class="inline-flex rounded-md border border-[var(--border)] p-0.5 bg-[var(--background)] text-[11px]">
+                <button id="btnViewDynamic" onclick="setScoreViewMode('dynamic')" class="px-2 py-1 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold">📜 Dinâmica</button>
+                <button id="btnViewStatic" onclick="setScoreViewMode('static')" class="px-2 py-1 rounded text-[var(--muted-foreground)] font-semibold">📄 Fixa</button>
+              </div>
+              <span id="stickingTip" class="font-mono font-semibold text-[var(--primary)] text-[11px] sm:text-xs hidden md:inline">Chimbal: D | Caixa: E</span>
+              <button onclick="toggleFullscreenCanvas()" class="px-2.5 py-1.5 sm:py-1 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] font-medium" title="Tela Cheia">⛶ Tela Cheia</button>
             </div>
           </div>
 
           <!-- O Canvas é tanto o monitor interativo quanto a fonte do stream de vídeo (.webm) -->
           <div id="videoStageContainer" class="relative w-full rounded-lg overflow-hidden border border-[var(--border)] bg-[var(--background)]">
-            <canvas id="scoreVideoCanvas" width="920" height="320" class="w-full h-auto block"></canvas>
+            <canvas id="scoreVideoCanvas" width="920" height="350" class="w-full h-auto block"></canvas>
+            <button id="btnExitPseudoFs" onclick="toggleFullscreenCanvas()" class="hidden absolute top-3 right-3 px-3 py-1.5 rounded-lg bg-black/70 text-white text-xs font-bold border border-white/20">✕ Sair da Tela Cheia</button>
           </div>
 
           <!-- Explicação Didática do Compasso Atual -->
-          <div id="measureCoachBox" class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs flex flex-wrap items-center justify-between gap-2">
+          <div id="measureCoachBox" class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
             <div>
-              <span class="font-bold text-[var(--primary)]">💡 Como tocar este compasso: </span>
+              <span class="font-bold text-[var(--primary)]">💡 Como tocar: </span>
               <span id="coachText">Mantenha o chimbal constante em colcheias (1 &amp; 2 &amp; 3 &amp; 4 &amp;), caixa firme no 2 e 4, e bumbo no 1 e 3 &amp;.</span>
             </div>
-            <div id="exactBeatCallout" class="font-mono font-bold px-2.5 py-1 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">
-              PRÓXIMO TOQUE: Tempo 1 (Chimbal + Bumbo)
+            <div id="exactBeatCallout" class="font-mono font-bold px-2.5 py-1.5 sm:py-1 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] text-center sm:text-left shrink-0">
+              PRÓXIMO TOQUE: Tempo 1
             </div>
           </div>
         </div>
 
         <!-- GRADE INTERATIVA DE 16 SUBDIVISÕES (1 e & a 2 e & a 3 e & a 4 e & a) -->
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-2">
-          <div class="flex items-center justify-between flex-wrap gap-2 text-xs">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-2.5 sm:p-3 space-y-2">
+          <div class="flex items-center justify-between flex-wrap gap-1.5 text-xs">
             <div class="font-bold">
-              🎯 Grade Exata do Tempo (Subdivisão Semicolcheias: <span class="font-mono text-[var(--primary)]">1 e &amp; a | 2 e &amp; a | 3 e &amp; a | 4 e &amp; a</span>)
+              🎯 Grade do Tempo (<span class="font-mono text-[var(--primary)]">1 e &amp; a | 2 e &amp; a | 3 e &amp; a | 4 e &amp; a</span>)
             </div>
-            <div class="text-[var(--muted-foreground)]">
-              Clique em qualquer célula para ativar/desativar notas e personalizar seu treino
+            <div class="text-[var(--muted-foreground)] text-[11px] sm:text-xs">
+              Toque/clique para editar notas • Deslize ↔ no celular
             </div>
           </div>
 
-          <div class="overflow-x-auto">
-            <div id="stepSequencerGrid" class="min-w-[640px] space-y-1"></div>
+          <div class="overflow-x-auto pb-1">
+            <div id="stepSequencerGrid" class="min-w-[660px] space-y-1"></div>
           </div>
         </div>
       </div>
@@ -282,41 +295,42 @@
         </div>
 
         <!-- KIT DE BATERIA INTERATIVO (TOP-DOWN) -->
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-2">
-          <div class="flex items-center justify-between text-xs">
-            <h2 class="font-bold uppercase tracking-wider">🥁 Kit Visual Interativo (Clique ou Teclado)</h2>
-            <span class="text-[var(--muted-foreground)] font-mono">Teclas: C, H, R, S, T, G, B</span>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-2.5 sm:p-3 space-y-2">
+          <div class="flex items-center justify-between text-xs gap-2 flex-wrap">
+            <h2 class="font-bold uppercase tracking-wider">🥁 Kit Visual Interativo</h2>
+            <span class="text-[var(--muted-foreground)] font-mono text-[11px] hidden sm:inline">Teclas: C, H, R, S, T, G, B</span>
+            <span class="text-[var(--muted-foreground)] text-[11px] sm:hidden">Toque nos pads para praticar</span>
           </div>
 
           <!-- Kit SVG / Botões Táteis -->
           <div class="grid grid-cols-3 gap-2 text-xs font-semibold">
-            <button id="pad-crash" onmousedown="triggerManualDrum('crash')" class="drum-pad p-2.5 rounded-xl border-2 border-amber-500/60 bg-amber-500/10 flex flex-col items-center justify-center gap-0.5">
+            <button id="pad-crash" onpointerdown="event.preventDefault(); triggerManualDrum('crash')" class="drum-pad py-3.5 px-2 sm:p-2.5 rounded-xl border-2 border-amber-500/60 bg-amber-500/10 flex flex-col items-center justify-center gap-0.5">
               <span class="text-sm">💥 Crash</span>
-              <span class="text-xs font-mono text-[var(--muted-foreground)]">Tecla [C]</span>
+              <span class="text-[11px] font-mono text-[var(--muted-foreground)] hidden sm:inline">Tecla [C]</span>
             </button>
-            <button id="pad-tom1" onmousedown="triggerManualDrum('tom1')" class="drum-pad p-2.5 rounded-xl border-2 border-sky-500/60 bg-sky-500/10 flex flex-col items-center justify-center gap-0.5">
+            <button id="pad-tom1" onpointerdown="event.preventDefault(); triggerManualDrum('tom1')" class="drum-pad py-3.5 px-2 sm:p-2.5 rounded-xl border-2 border-sky-500/60 bg-sky-500/10 flex flex-col items-center justify-center gap-0.5">
               <span class="text-sm">🔵 Tom 1</span>
-              <span class="text-xs font-mono text-[var(--muted-foreground)]">Tecla [T]</span>
+              <span class="text-[11px] font-mono text-[var(--muted-foreground)] hidden sm:inline">Tecla [T]</span>
             </button>
-            <button id="pad-ride" onmousedown="triggerManualDrum('ride')" class="drum-pad p-2.5 rounded-xl border-2 border-yellow-500/60 bg-yellow-500/10 flex flex-col items-center justify-center gap-0.5">
-              <span class="text-sm">🔔 Ride / Open</span>
-              <span class="text-xs font-mono text-[var(--muted-foreground)]">Tecla [R]</span>
+            <button id="pad-ride" onpointerdown="event.preventDefault(); triggerManualDrum('ride')" class="drum-pad py-3.5 px-2 sm:p-2.5 rounded-xl border-2 border-yellow-500/60 bg-yellow-500/10 flex flex-col items-center justify-center gap-0.5">
+              <span class="text-sm">🔔 Ride</span>
+              <span class="text-[11px] font-mono text-[var(--muted-foreground)] hidden sm:inline">Tecla [R]</span>
             </button>
-            <button id="pad-hihat" onmousedown="triggerManualDrum('hihat')" class="drum-pad p-2.5 rounded-xl border-2 border-emerald-500/60 bg-emerald-500/10 flex flex-col items-center justify-center gap-0.5">
-              <span class="text-sm">🥢 Chimbal (HH)</span>
-              <span class="text-xs font-mono text-[var(--muted-foreground)]">Tecla [H]</span>
+            <button id="pad-hihat" onpointerdown="event.preventDefault(); triggerManualDrum('hihat')" class="drum-pad py-3.5 px-2 sm:p-2.5 rounded-xl border-2 border-emerald-500/60 bg-emerald-500/10 flex flex-col items-center justify-center gap-0.5">
+              <span class="text-sm">🥢 Chimbal</span>
+              <span class="text-[11px] font-mono text-[var(--muted-foreground)] hidden sm:inline">Tecla [H]</span>
             </button>
-            <button id="pad-snare" onmousedown="triggerManualDrum('snare')" class="drum-pad p-2.5 rounded-xl border-2 border-rose-500/60 bg-rose-500/10 flex flex-col items-center justify-center gap-0.5">
-              <span class="text-sm">🎯 Caixa (Snare)</span>
-              <span class="text-xs font-mono text-[var(--muted-foreground)]">Tecla [S]</span>
+            <button id="pad-snare" onpointerdown="event.preventDefault(); triggerManualDrum('snare')" class="drum-pad py-3.5 px-2 sm:p-2.5 rounded-xl border-2 border-rose-500/60 bg-rose-500/10 flex flex-col items-center justify-center gap-0.5">
+              <span class="text-sm">🎯 Caixa</span>
+              <span class="text-[11px] font-mono text-[var(--muted-foreground)] hidden sm:inline">Tecla [S]</span>
             </button>
-            <button id="pad-tom2" onmousedown="triggerManualDrum('tom2')" class="drum-pad p-2.5 rounded-xl border-2 border-indigo-500/60 bg-indigo-500/10 flex flex-col items-center justify-center gap-0.5">
-              <span class="text-sm">🟣 Surdo (Floor)</span>
-              <span class="text-xs font-mono text-[var(--muted-foreground)]">Tecla [G]</span>
+            <button id="pad-tom2" onpointerdown="event.preventDefault(); triggerManualDrum('tom2')" class="drum-pad py-3.5 px-2 sm:p-2.5 rounded-xl border-2 border-indigo-500/60 bg-indigo-500/10 flex flex-col items-center justify-center gap-0.5">
+              <span class="text-sm">🟣 Surdo</span>
+              <span class="text-[11px] font-mono text-[var(--muted-foreground)] hidden sm:inline">Tecla [G]</span>
             </button>
-            <button id="pad-kick" onmousedown="triggerManualDrum('kick')" class="drum-pad col-span-3 p-2.5 rounded-xl border-2 border-orange-500/70 bg-orange-500/15 flex items-center justify-center gap-3">
+            <button id="pad-kick" onpointerdown="event.preventDefault(); triggerManualDrum('kick')" class="drum-pad col-span-3 py-3.5 px-3 sm:p-2.5 rounded-xl border-2 border-orange-500/70 bg-orange-500/15 flex items-center justify-center gap-3">
               <span class="text-sm font-bold">🦶 Bumbo (Kick Drum)</span>
-              <span class="text-xs font-mono text-[var(--muted-foreground)]">Tecla [B] ou [Seta p/ Baixo]</span>
+              <span class="text-xs font-mono text-[var(--muted-foreground)] hidden sm:inline">Tecla [B] ou [Seta p/ Baixo]</span>
             </button>
           </div>
         </div>
@@ -759,7 +773,10 @@
       completedBarsCount: 0,
       mediaOffsetSec: 0.0,
       activeMediaTab: 'local',
-      isRecordingVideo: false
+      isRecordingVideo: false,
+      scoreViewMode: 'dynamic', // 'dynamic' (rolagem contínua) | 'static' (compasso fixo)
+      lastStepTimestamp: 0,
+      rafId: null
     };
 
     let audioCtx = null;
@@ -989,6 +1006,7 @@
     }
 
     function executeCurrentStep() {
+      state.lastStepTimestamp = performance.now();
       const mObj = SONG_MEASURES[state.currentMeasure - 1];
       const grid = mObj[state.difficulty];
 
@@ -1074,19 +1092,48 @@
       schedulerTimer = setTimeout(advanceStep, getStepDurationMs());
     }
 
+    function setScoreViewMode(mode) {
+      state.scoreViewMode = mode;
+      const bDyn = document.getElementById('btnViewDynamic');
+      const bSta = document.getElementById('btnViewStatic');
+      if (mode === 'dynamic') {
+        bDyn.className = 'px-2 py-1 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold';
+        bSta.className = 'px-2 py-1 rounded text-[var(--muted-foreground)] font-semibold';
+      } else {
+        bSta.className = 'px-2 py-1 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold';
+        bDyn.className = 'px-2 py-1 rounded text-[var(--muted-foreground)] font-semibold';
+      }
+      drawScoreVideoCanvas();
+    }
+
+    function startRenderLoop() {
+      if (state.rafId) cancelAnimationFrame(state.rafId);
+      function loop() {
+        if (state.isPlaying && !state.inCountIn && state.scoreViewMode === 'dynamic') {
+          drawScoreVideoCanvas();
+          state.rafId = requestAnimationFrame(loop);
+        } else {
+          state.rafId = null;
+        }
+      }
+      state.rafId = requestAnimationFrame(loop);
+    }
+
     function togglePlay() {
       ensureAudioContext();
       if (state.isPlaying) {
         state.isPlaying = false;
         clearTimeout(schedulerTimer);
+        if (state.rafId) cancelAnimationFrame(state.rafId);
         syncExternalMediaToCurrentPosition(false);
         document.getElementById('playIcon').textContent = '▶';
-        document.getElementById('playText').textContent = 'CONTINUAR (Espaço)';
+        document.getElementById('playText').textContent = 'CONTINUAR';
         drawScoreVideoCanvas();
       } else {
         state.isPlaying = true;
+        state.lastStepTimestamp = performance.now();
         document.getElementById('playIcon').textContent = '⏸';
-        document.getElementById('playText').textContent = 'PAUSAR (Espaço)';
+        document.getElementById('playText').textContent = 'PAUSAR';
         const useCountIn = document.getElementById('chkCountIn')?.checked && state.currentStep === 0;
         if (useCountIn) {
           state.inCountIn = true;
@@ -1096,6 +1143,7 @@
           syncExternalMediaToCurrentPosition(true);
         }
         advanceStep();
+        startRenderLoop();
       }
     }
 
@@ -1103,11 +1151,13 @@
       state.isPlaying = false;
       state.inCountIn = false;
       clearTimeout(schedulerTimer);
+      if (state.rafId) cancelAnimationFrame(state.rafId);
       state.currentStep = 0;
+      state.lastStepTimestamp = 0;
       const videoEl = document.getElementById('localVideoPlayer');
       if (videoEl) videoEl.pause();
       document.getElementById('playIcon').textContent = '▶';
-      document.getElementById('playText').textContent = 'TOCAR (Espaço)';
+      document.getElementById('playText').textContent = 'TOCAR';
       updateHUDAndStepHighlight();
       drawScoreVideoCanvas();
     }
@@ -1131,11 +1181,11 @@
       const btnSimp = document.getElementById('btnModeSimplified');
       const btnOrig = document.getElementById('btnModeOriginal');
       if (diff === 'simplified') {
-        btnSimp.className = 'px-3 py-1.5 rounded-md font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] transition';
-        btnOrig.className = 'px-3 py-1.5 rounded-md font-semibold text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition';
+        btnSimp.className = 'px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-md font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] transition text-center';
+        btnOrig.className = 'px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-md font-semibold text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition text-center';
       } else {
-        btnOrig.className = 'px-3 py-1.5 rounded-md font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] transition';
-        btnSimp.className = 'px-3 py-1.5 rounded-md font-semibold text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition';
+        btnOrig.className = 'px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-md font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] transition text-center';
+        btnSimp.className = 'px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-md font-semibold text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition text-center';
       }
       renderStepSequencerGrid();
       updateHUDAndStepHighlight();
@@ -1197,7 +1247,6 @@
       });
 
       const timeline = document.getElementById('barsTimeline');
-      timeline.style.gridTemplateColumns = 'repeat(53, minmax(0, 1fr))';
       timeline.innerHTML = '';
       SONG_MEASURES.forEach(mObj => {
         const cell = document.createElement('button');
@@ -1207,7 +1256,7 @@
           document.getElementById('barHoverInfo').textContent =
             `Compasso ${mObj.measure} • ${mObj.section.name} • ${mObj.title}`;
         };
-        cell.className = 'h-5 rounded-sm text-[10px] font-mono flex items-center justify-center transition border border-transparent';
+        cell.className = 'h-7 sm:h-6 lg:h-5 rounded-sm text-xs sm:text-[11px] lg:text-[10px] font-mono flex items-center justify-center transition border border-transparent';
         cell.style.backgroundColor = mObj.section.color + '33';
         cell.textContent = mObj.measure;
         timeline.appendChild(cell);
@@ -1258,13 +1307,13 @@
       document.getElementById('coachText').textContent = mObj.coach;
 
       let html = `
-        <div class="grid grid-cols-18 gap-1 items-center text-xs font-mono pb-1 border-b border-[var(--card-border)]" style="grid-template-columns: 110px repeat(16, minmax(0, 1fr));">
-          <div class="text-[var(--muted-foreground)] font-sans font-semibold">Subdivisão:</div>
+        <div class="grid gap-1 items-center text-xs font-mono pb-1 border-b border-[var(--card-border)]" style="grid-template-columns: 112px repeat(16, minmax(0, 1fr));">
+          <div class="sticky left-0 z-10 bg-[var(--card)] pr-2 text-[var(--muted-foreground)] font-sans font-semibold">Subdivisão:</div>
       `;
       for (let s = 0; s < 16; s++) {
         const isBeatHead = s % 4 === 0;
         html += `
-          <div id="col-hdr-${s}" class="text-center py-0.5 rounded ${isBeatHead ? 'font-bold text-[var(--primary)] bg-[var(--secondary)]' : 'text-[var(--muted-foreground)]'}">
+          <div id="col-hdr-${s}" class="text-center py-1 sm:py-0.5 rounded ${isBeatHead ? 'font-bold text-[var(--primary)] bg-[var(--secondary)]' : 'text-[var(--muted-foreground)]'}">
             ${SUBDIVISION_LABELS[s]}
           </div>
         `;
@@ -1273,9 +1322,9 @@
 
       INSTRUMENTS.forEach(inst => {
         html += `
-          <div class="grid gap-1 items-center py-0.5" style="grid-template-columns: 110px repeat(16, minmax(0, 1fr));">
-            <div class="text-xs font-semibold flex items-center gap-1.5 truncate">
-              <span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${inst.color}"></span>
+          <div class="grid gap-1 items-center py-0.5" style="grid-template-columns: 112px repeat(16, minmax(0, 1fr));">
+            <div class="sticky left-0 z-10 bg-[var(--card)] pr-2 text-xs font-semibold flex items-center gap-1.5 truncate py-1">
+              <span class="w-2.5 h-2.5 shrink-0 rounded-full inline-block" style="background:${inst.color}"></span>
               <span class="truncate">${inst.name}</span>
             </div>
         `;
@@ -1296,7 +1345,7 @@
           }
           html += `
             <button id="cell-${inst.id}-${s}" onclick="toggleGridCell('${inst.id}', ${s})"
-              class="step-cell h-7 rounded border border-[var(--border)] text-xs font-mono flex items-center justify-center"
+              class="step-cell h-9 sm:h-7 rounded border border-[var(--border)] text-xs font-mono flex items-center justify-center"
               style="${bgStyle}" title="Compasso ${state.currentMeasure} • ${inst.name} • Tempo ${Math.floor(s/4)+1} (${SUBDIVISION_LABELS[s]})">
               ${symbol}
             </button>
@@ -1400,46 +1449,44 @@
 
       // Faixa Superior de Vídeo (Informações da Seção, Compasso, BPM e Modo)
       ctx.fillStyle = cardCol;
-      ctx.fillRect(0, 0, W, 54);
+      ctx.fillRect(0, 0, W, 62);
       ctx.fillStyle = mObj.section.color;
-      ctx.fillRect(0, 0, 8, 54);
+      ctx.fillRect(0, 0, 8, 62);
 
       ctx.fillStyle = textCol;
-      ctx.font = 'bold 16px sans-serif';
-      ctx.fillText(`${mObj.section.name} — Compasso ${state.currentMeasure} de ${TOTAL_MEASURES}`, 20, 24);
+      ctx.font = 'bold 19px sans-serif';
+      ctx.fillText(`${mObj.section.name} — Compasso ${state.currentMeasure}/${TOTAL_MEASURES}`, 20, 27);
 
       ctx.fillStyle = mutedCol;
-      ctx.font = '12px sans-serif';
-      const diffBadge = state.difficulty === 'simplified' ? '★ VERSÃO SIMPLIFICADA' : '🔥 ORIGINAL (MIKE BORDIN)';
-      ctx.fillText(`${mObj.title}  •  ${diffBadge}  •  ${state.bpm} BPM`, 20, 44);
+      ctx.font = '14px sans-serif';
+      const diffBadge = state.difficulty === 'simplified' ? '★ SIMPLIFICADA' : '🔥 ORIGINAL';
+      ctx.fillText(`${mObj.title}  •  ${diffBadge}  •  ${state.bpm} BPM`, 20, 50);
 
       // Indicador Grande de Tempo (1 - 2 - 3 - 4) no canto direito
       const beatIdx = Math.floor(state.currentStep / 4);
       for (let b = 0; b < 4; b++) {
-        const bx = W - 210 + b * 48;
-        const by = 11;
+        const bx = W - 216 + b * 50;
+        const by = 13;
         const active = !state.inCountIn && b === beatIdx;
         ctx.fillStyle = active ? mObj.section.color : (isLight ? '#e2e8f0' : '#334155');
         ctx.beginPath();
-        ctx.roundRect(bx, by, 40, 32, 6);
+        ctx.roundRect(bx, by, 42, 36, 7);
         ctx.fill();
 
         ctx.fillStyle = active ? '#ffffff' : textCol;
-        ctx.font = 'bold 16px monospace';
+        ctx.font = 'bold 18px monospace';
         ctx.textAlign = 'center';
-        ctx.fillText(String(b + 1), bx + 20, by + 22);
+        ctx.fillText(String(b + 1), bx + 21, by + 25);
       }
       ctx.textAlign = 'left';
 
       // Margens da Partitura
-      const leftMargin = 95;
-      const rightMargin = W - 30;
-      const staffWidth = rightMargin - leftMargin;
-      const stepWidth = staffWidth / 16;
-      const staffTop = 92;
-      const lineSpacing = 24;
+      const leftMargin = 88;
+      const rightMargin = W - 24;
+      const staffTop = 104;
+      const lineSpacing = 26;
 
-      // Desenhar as 5 linhas do Pentagrama de Bateria
+      // Desenhar as 5 linhas do Pentagrama de Bateria (com clip para rolagem dinâmica limpa)
       ctx.strokeStyle = staffCol;
       ctx.lineWidth = 1.5;
       for (let l = 1; l <= 5; l++) {
@@ -1450,122 +1497,293 @@
         ctx.stroke();
       }
 
-      // Barras verticais de divisão de tempo (1, 2, 3, 4)
-      for (let s = 0; s <= 16; s++) {
-        const x = leftMargin + s * stepWidth;
-        if (s % 4 === 0) {
-          ctx.strokeStyle = isLight ? '#94a3b8' : '#475569';
-          ctx.lineWidth = (s === 0 || s === 16) ? 3 : 1.2;
-          ctx.beginPath();
-          ctx.moveTo(x, staffTop + lineSpacing);
-          ctx.lineTo(x, staffTop + 5 * lineSpacing);
-          ctx.stroke();
-        }
-      }
-
       // Rótulos das peças à esquerda do pentagrama
-      ctx.font = 'bold 11px monospace';
+      ctx.font = 'bold 14px monospace';
       INSTRUMENTS.forEach(inst => {
         const y = staffTop + inst.staffLine * lineSpacing;
         ctx.fillStyle = inst.color;
-        ctx.fillText(`${inst.short}`, 18, y + 4);
+        ctx.fillText(`${inst.short}`, 18, y + 5);
       });
 
-      // Faixa luminosa do Playhead (Parte Exata do Tempo)
-      const playheadX = leftMargin + state.currentStep * stepWidth;
-      ctx.fillStyle = mObj.section.color + '28';
-      ctx.fillRect(playheadX, staffTop - 16, stepWidth, 5.8 * lineSpacing);
-      ctx.strokeStyle = mObj.section.color;
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.moveTo(playheadX + stepWidth / 2, staffTop - 16);
-      ctx.lineTo(playheadX + stepWidth / 2, staffTop + 5.4 * lineSpacing);
-      ctx.stroke();
+      if (state.scoreViewMode === 'dynamic') {
+        // ===================================================================
+        // MODO PARTITURA DINÂMICA (ROLAGEM CONTÍNUA SUAVE A 60FPS)
+        // ===================================================================
+        const hitLineX = 165;
+        const stepPx = 42; // 1 compasso = 16 * 42 = 672px (mostra > 1 compasso à frente!)
+        const subProgress = (state.isPlaying && !state.inCountIn && state.lastStepTimestamp > 0)
+          ? Math.min(0.99, (performance.now() - state.lastStepTimestamp) / getStepDurationMs())
+          : 0;
+        const fractionalStep = state.currentStep + subProgress;
 
-      // Rótulos de subdivisão (1 e & a 2 e & a 3 e & a 4 e & a) no topo da partitura
-      ctx.textAlign = 'center';
-      for (let s = 0; s < 16; s++) {
-        const cx = leftMargin + s * stepWidth + stepWidth / 2;
-        const isCurrent = s === state.currentStep && !state.inCountIn;
-        const isBeat = s % 4 === 0;
-        ctx.font = (isCurrent || isBeat) ? 'bold 13px monospace' : '11px monospace';
-        ctx.fillStyle = isCurrent ? mObj.section.color : (isBeat ? textCol : mutedCol);
-        const label = isBeat ? String(Math.floor(s / 4) + 1) : SUBDIVISION_LABELS[s];
-        ctx.fillText(label, cx, staffTop - 4);
-      }
+        // Zona de Impacto (Playhead Fixo)
+        ctx.fillStyle = mObj.section.color + '22';
+        ctx.fillRect(hitLineX - 18, staffTop - 22, 36, 5.9 * lineSpacing);
+        ctx.strokeStyle = mObj.section.color;
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.moveTo(hitLineX, staffTop - 22);
+        ctx.lineTo(hitLineX, staffTop + 5.5 * lineSpacing);
+        ctx.stroke();
 
-      // Desenhar as Notas na Partitura
-      for (let s = 0; s < 16; s++) {
-        const cx = leftMargin + s * stepWidth + stepWidth / 2;
-        const isCurrent = s === state.currentStep && !state.inCountIn;
+        ctx.fillStyle = mObj.section.color;
+        ctx.font = 'bold 11px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('TOQUE', hitLineX, staffTop - 26);
 
-        INSTRUMENTS.forEach(inst => {
-          const val = grid[inst.id][s];
-          if (val <= 0) return;
+        // Área de recorte (clip) para a partitura rolante
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(leftMargin - 8, staffTop - 24, rightMargin - leftMargin + 16, 6.4 * lineSpacing);
+        ctx.clip();
 
-          const cy = staffTop + inst.staffLine * lineSpacing;
-          const radius = isCurrent ? 9.5 : 7.5;
-
-          // Brilho quando o cursor atinge a nota
-          if (isCurrent) {
-            ctx.save();
-            ctx.fillStyle = inst.color + '44';
-            ctx.beginPath();
-            ctx.arc(cx, cy, 16, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.restore();
+        // Determina quais compassos relativos desenhar (-1, 0, +1, +2)
+        const currentSec = mObj.section;
+        function getMeasureObjAtOffset(offset) {
+          if (state.playScope === 'bar') return mObj;
+          if (state.playScope === 'section') {
+            const len = currentSec.endBar - currentSec.startBar + 1;
+            const rel = ((state.currentMeasure - currentSec.startBar + offset) % len + len) % len;
+            return SONG_MEASURES[currentSec.startBar - 1 + rel];
           }
+          const idx = state.currentMeasure - 1 + offset;
+          if (idx < 0 || idx >= TOTAL_MEASURES) return null;
+          return SONG_MEASURES[idx];
+        }
 
-          // Haste da nota
-          ctx.strokeStyle = inst.color;
-          ctx.lineWidth = 2;
+        for (let offset = -1; offset <= 2; offset++) {
+          const targetM = getMeasureObjAtOffset(offset);
+          if (!targetM) continue;
+          const targetGrid = targetM[state.difficulty];
+          const measureStartX = hitLineX + (offset * 16 - fractionalStep) * stepPx;
+
+          // Pular se estiver totalmente fora da tela
+          if (measureStartX + 16 * stepPx < leftMargin - 40 || measureStartX > rightMargin + 40) continue;
+
+          // Barra vertical de início de compasso + Badge de Compasso / Seção
+          ctx.strokeStyle = targetM.section.color;
+          ctx.lineWidth = 2.8;
           ctx.beginPath();
-          if (inst.staffLine <= 2.5) {
-            ctx.moveTo(cx + 5, cy);
-            ctx.lineTo(cx + 5, cy - 22);
-          } else {
-            ctx.moveTo(cx - 5, cy);
-            ctx.lineTo(cx - 5, cy + 22);
-          }
+          ctx.moveTo(measureStartX, staffTop + lineSpacing);
+          ctx.lineTo(measureStartX, staffTop + 5 * lineSpacing);
           ctx.stroke();
 
-          if (inst.noteType === 'x') {
-            // Cabeça em X para Pratos (Crash, Ride, Hi-Hat)
-            ctx.strokeStyle = inst.color;
-            ctx.lineWidth = isCurrent ? 3 : 2.2;
-            ctx.beginPath();
-            ctx.moveTo(cx - radius + 2, cy - radius + 2);
-            ctx.lineTo(cx + radius - 2, cy + radius - 2);
-            ctx.moveTo(cx + radius - 2, cy - radius + 2);
-            ctx.lineTo(cx - radius + 2, cy + radius - 2);
-            ctx.stroke();
+          ctx.fillStyle = targetM.section.color;
+          ctx.font = 'bold 12px monospace';
+          ctx.textAlign = 'left';
+          const barLabel = targetM.measure === targetM.section.startBar
+            ? `| C.${targetM.measure} • ${targetM.section.name}`
+            : `| C.${targetM.measure}`;
+          ctx.fillText(barLabel, measureStartX + 5, staffTop - 8);
 
-            if (val === 2) {
-              // Círculo ao redor do X para Chimbal Aberto / Crash Acentuado
+          // Linhas de divisão dos tempos (2, 3, 4) e rótulos de subdivisão
+          for (let s = 0; s < 16; s++) {
+            const cx = measureStartX + s * stepPx;
+            if (cx < leftMargin - 20 || cx > rightMargin + 20) continue;
+
+            if (s > 0 && s % 4 === 0) {
+              ctx.strokeStyle = isLight ? '#cbd5e1' : '#334155';
+              ctx.lineWidth = 1.2;
               ctx.beginPath();
-              ctx.arc(cx, cy, radius + 2, 0, Math.PI * 2);
+              ctx.moveTo(cx, staffTop + lineSpacing);
+              ctx.lineTo(cx, staffTop + 5 * lineSpacing);
               ctx.stroke();
             }
-          } else {
-            // Cabeça oval para Tambores (Caixa, Tons, Bumbo)
-            ctx.fillStyle = inst.color;
-            ctx.beginPath();
-            ctx.ellipse(cx, cy, radius, radius * 0.75, -0.25, 0, Math.PI * 2);
-            ctx.fill();
 
-            if (val === 3) {
-              // Parênteses para Ghost Note
-              ctx.fillStyle = textCol;
-              ctx.font = 'bold 11px monospace';
-              ctx.fillText('(   )', cx, cy + 4);
-            }
+            const isBeat = s % 4 === 0;
+            const distToHit = Math.abs(cx - hitLineX);
+            const isAtHitLine = distToHit < stepPx * 0.42 && !state.inCountIn;
+
+            ctx.textAlign = 'center';
+            ctx.font = (isAtHitLine || isBeat) ? 'bold 14px monospace' : '11px monospace';
+            ctx.fillStyle = isAtHitLine ? mObj.section.color : (isBeat ? textCol : mutedCol);
+            ctx.fillText(isBeat ? String(Math.floor(s / 4) + 1) : SUBDIVISION_LABELS[s], cx, staffTop + 5.75 * lineSpacing);
           }
-        });
+
+          // Desenhar Ligaduras (Beams) de colcheia/semicolcheia no topo por tempo (grupos de 4 steps)
+          for (let b = 0; b < 4; b++) {
+            const beamStartX = measureStartX + b * 4 * stepPx + 5;
+            const beamEndX = measureStartX + (b * 4 + 2) * stepPx + 5;
+            ctx.strokeStyle = isLight ? '#64748b' : '#94a3b8';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(beamStartX, staffTop - 1);
+            ctx.lineTo(beamEndX + stepPx, staffTop - 1);
+            ctx.stroke();
+          }
+
+          // Desenhar Notas do Compasso
+          for (let s = 0; s < 16; s++) {
+            const cx = measureStartX + s * stepPx;
+            if (cx < leftMargin - 18 || cx > rightMargin + 18) continue;
+
+            const distToHit = Math.abs(cx - hitLineX);
+            const isAtHitLine = distToHit < stepPx * 0.42 && !state.inCountIn;
+            const radius = isAtHitLine ? 10 : 7.5;
+
+            INSTRUMENTS.forEach(inst => {
+              const val = targetGrid[inst.id][s];
+              if (val <= 0) return;
+              const cy = staffTop + inst.staffLine * lineSpacing;
+
+              if (isAtHitLine) {
+                ctx.save();
+                ctx.fillStyle = inst.color + '55';
+                ctx.beginPath();
+                ctx.arc(cx, cy, 17, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+              }
+
+              // Haste
+              ctx.strokeStyle = inst.color;
+              ctx.lineWidth = 2;
+              ctx.beginPath();
+              if (inst.staffLine <= 2.5) {
+                ctx.moveTo(cx + 5, cy);
+                ctx.lineTo(cx + 5, staffTop - 1);
+              } else {
+                ctx.moveTo(cx - 5, cy);
+                ctx.lineTo(cx - 5, cy + 20);
+              }
+              ctx.stroke();
+
+              if (inst.noteType === 'x') {
+                ctx.strokeStyle = inst.color;
+                ctx.lineWidth = isAtHitLine ? 3.2 : 2.2;
+                ctx.beginPath();
+                ctx.moveTo(cx - radius + 2, cy - radius + 2);
+                ctx.lineTo(cx + radius - 2, cy + radius - 2);
+                ctx.moveTo(cx + radius - 2, cy - radius + 2);
+                ctx.lineTo(cx - radius + 2, cy + radius - 2);
+                ctx.stroke();
+                if (val === 2) {
+                  ctx.beginPath();
+                  ctx.arc(cx, cy, radius + 2.5, 0, Math.PI * 2);
+                  ctx.stroke();
+                }
+              } else {
+                ctx.fillStyle = inst.color;
+                ctx.beginPath();
+                ctx.ellipse(cx, cy, radius, radius * 0.75, -0.25, 0, Math.PI * 2);
+                ctx.fill();
+                if (val === 3) {
+                  ctx.fillStyle = textCol;
+                  ctx.font = 'bold 11px monospace';
+                  ctx.textAlign = 'center';
+                  ctx.fillText('(   )', cx, cy + 4);
+                }
+              }
+            });
+          }
+        }
+        ctx.restore();
+      } else {
+        // ===================================================================
+        // MODO COMPASSO FIXO (TRADICIONAL)
+        // ===================================================================
+        const staffWidth = rightMargin - leftMargin;
+        const stepWidth = staffWidth / 16;
+
+        for (let s = 0; s <= 16; s++) {
+          const x = leftMargin + s * stepWidth;
+          if (s % 4 === 0) {
+            ctx.strokeStyle = isLight ? '#94a3b8' : '#475569';
+            ctx.lineWidth = (s === 0 || s === 16) ? 3 : 1.2;
+            ctx.beginPath();
+            ctx.moveTo(x, staffTop + lineSpacing);
+            ctx.lineTo(x, staffTop + 5 * lineSpacing);
+            ctx.stroke();
+          }
+        }
+
+        const playheadX = leftMargin + state.currentStep * stepWidth;
+        ctx.fillStyle = mObj.section.color + '28';
+        ctx.fillRect(playheadX, staffTop - 18, stepWidth, 5.8 * lineSpacing);
+        ctx.strokeStyle = mObj.section.color;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(playheadX + stepWidth / 2, staffTop - 18);
+        ctx.lineTo(playheadX + stepWidth / 2, staffTop + 5.4 * lineSpacing);
+        ctx.stroke();
+
+        ctx.textAlign = 'center';
+        for (let s = 0; s < 16; s++) {
+          const cx = leftMargin + s * stepWidth + stepWidth / 2;
+          const isCurrent = s === state.currentStep && !state.inCountIn;
+          const isBeat = s % 4 === 0;
+          ctx.font = (isCurrent || isBeat) ? 'bold 16px monospace' : '13px monospace';
+          ctx.fillStyle = isCurrent ? mObj.section.color : (isBeat ? textCol : mutedCol);
+          const label = isBeat ? String(Math.floor(s / 4) + 1) : SUBDIVISION_LABELS[s];
+          ctx.fillText(label, cx, staffTop - 6);
+        }
+
+        for (let s = 0; s < 16; s++) {
+          const cx = leftMargin + s * stepWidth + stepWidth / 2;
+          const isCurrent = s === state.currentStep && !state.inCountIn;
+
+          INSTRUMENTS.forEach(inst => {
+            const val = grid[inst.id][s];
+            if (val <= 0) return;
+
+            const cy = staffTop + inst.staffLine * lineSpacing;
+            const radius = isCurrent ? 9.5 : 7.5;
+
+            if (isCurrent) {
+              ctx.save();
+              ctx.fillStyle = inst.color + '44';
+              ctx.beginPath();
+              ctx.arc(cx, cy, 16, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.restore();
+            }
+
+            ctx.strokeStyle = inst.color;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            if (inst.staffLine <= 2.5) {
+              ctx.moveTo(cx + 5, cy);
+              ctx.lineTo(cx + 5, cy - 22);
+            } else {
+              ctx.moveTo(cx - 5, cy);
+              ctx.lineTo(cx - 5, cy + 22);
+            }
+            ctx.stroke();
+
+            if (inst.noteType === 'x') {
+              ctx.strokeStyle = inst.color;
+              ctx.lineWidth = isCurrent ? 3 : 2.2;
+              ctx.beginPath();
+              ctx.moveTo(cx - radius + 2, cy - radius + 2);
+              ctx.lineTo(cx + radius - 2, cy + radius - 2);
+              ctx.moveTo(cx + radius - 2, cy - radius + 2);
+              ctx.lineTo(cx - radius + 2, cy + radius - 2);
+              ctx.stroke();
+
+              if (val === 2) {
+                ctx.beginPath();
+                ctx.arc(cx, cy, radius + 2, 0, Math.PI * 2);
+                ctx.stroke();
+              }
+            } else {
+              ctx.fillStyle = inst.color;
+              ctx.beginPath();
+              ctx.ellipse(cx, cy, radius, radius * 0.75, -0.25, 0, Math.PI * 2);
+              ctx.fill();
+
+              if (val === 3) {
+                ctx.fillStyle = textCol;
+                ctx.font = 'bold 11px monospace';
+                ctx.fillText('(   )', cx, cy + 4);
+              }
+            }
+          });
+        }
       }
 
       // Rodapé do Vídeo: Chamada visual do toque exato + Próximo Compasso
       ctx.fillStyle = cardCol;
-      ctx.fillRect(0, H - 52, W, 52);
+      ctx.fillRect(0, H - 58, W, 58);
 
       const activeNames = [];
       INSTRUMENTS.forEach(inst => {
@@ -1574,25 +1792,25 @@
       });
 
       ctx.textAlign = 'left';
-      ctx.font = 'bold 14px sans-serif';
+      ctx.font = 'bold 16px sans-serif';
       ctx.fillStyle = mObj.section.color;
-      const subText = `TEMPO ${Math.floor(state.currentStep / 4) + 1} [ Subdivisão "${SUBDIVISION_LABELS[state.currentStep]}" ]`;
+      const subText = `TEMPO ${Math.floor(state.currentStep / 4) + 1} [ "${SUBDIVISION_LABELS[state.currentStep]}" ]`;
       ctx.fillText(
         activeNames.length > 0
           ? `▶ TOCAR AGORA (${subText}):  ${activeNames.join('  +  ')}`
           : `▶ ${subText}:  Manter contagem / pausa`,
         20,
-        H - 28
+        H - 32
       );
 
       // Preview do próximo compasso
       const nextM = state.currentMeasure < TOTAL_MEASURES ? SONG_MEASURES[state.currentMeasure] : null;
-      ctx.font = '12px sans-serif';
+      ctx.font = '13px sans-serif';
       ctx.fillStyle = mutedCol;
       ctx.fillText(
         nextM ? `Próximo Compasso (${nextM.measure}): ${nextM.title}` : 'Último compasso da música (106)',
         20,
-        H - 10
+        H - 11
       );
 
       // Overlay de Contagem (Count-in 1 - 2 - 3 - 4)
@@ -1612,8 +1830,22 @@
 
     function toggleFullscreenCanvas() {
       const container = document.getElementById('videoStageContainer');
+      const exitBtn = document.getElementById('btnExitPseudoFs');
+      if (container.classList.contains('pseudo-fullscreen')) {
+        container.classList.remove('pseudo-fullscreen');
+        exitBtn?.classList.add('hidden');
+        return;
+      }
       if (!document.fullscreenElement) {
-        container.requestFullscreen?.();
+        if (container.requestFullscreen) {
+          container.requestFullscreen().catch(() => {
+            container.classList.add('pseudo-fullscreen');
+            exitBtn?.classList.remove('hidden');
+          });
+        } else {
+          container.classList.add('pseudo-fullscreen');
+          exitBtn?.classList.remove('hidden');
+        }
       } else {
         document.exitFullscreen?.();
       }
@@ -1757,5 +1989,164 @@
     updateHUDAndStepHighlight();
     drawScoreVideoCanvas();
   </script>
+<script id="portal-i18n-bridge">
+(function () {
+  const params = new URLSearchParams(window.location.search);
+  let lang = params.get('lang');
+  if (!lang) {
+    try { lang = localStorage.getItem('bateria_zero_lang'); } catch (_) {}
+  }
+  if (lang !== 'en') lang = 'pt';
+
+  const dict = [
+    ['Mestre dos Rudimentos', 'Master of Rudiments'],
+    ['Treinador de Viradas na Bateria', 'Drum Fill Trainer'],
+    ['Plataforma Interativa de Bateria Rock (Acesso Livre)', 'Interactive Rock Drum Platform (Free Access)'],
+    ['Acesso Livre', 'Free Access'],
+    ['Currículo (100 Rudimentos)', 'Curriculum (100 Rudiments)'],
+    ['Marcar este exercício como dominado', 'Mark this exercise as mastered'],
+    ['Alternância Básica em Semínimas', 'Basic Quarter-Note Alternation'],
+    ['Viradas do Módulo', 'Module Fills'],
+    ['Marcar Virada como Dominada', 'Mark Fill as Mastered'],
+    ['Dominada', 'Mastered'],
+    ['Progresso:', 'Progress:'],
+    ['viradas', 'fills'],
+    ['Só a Virada', 'Fill Only'],
+    ['Contexto Musical', 'Musical Context'],
+    ['3 Groove + Virada + Crash', '3 Groove + Fill + Crash'],
+    ['Distribuição do Catálogo (100 Músicas)', 'Catalog Overview (100 Songs)'],
+    ['100 Músicas', '100 Songs'],
+    ['Modo Simplificado', 'Simplified Mode'],
+    ['Modo Original', 'Original Mode'],
+    ['Compasso Anterior', 'Previous Measure'],
+    ['Próximo Compasso', 'Next Measure'],
+    ['Voltar ao Compasso 1', 'Back to Measure 1'],
+    ['Compasso', 'Measure'],
+    ['Gravar vídeo (.webm)', 'Record video (.webm)'],
+    ['Gravar Vídeo', 'Record Video'],
+    ['Aumenta +2 BPM a cada 4 compassos concluídos', 'Increases +2 BPM every 4 completed measures'],
+    ['Zerar estrelas e músicas concluídas', 'Reset stars and completed songs'],
+    ['Zerar progresso salvo neste navegador', 'Reset progress saved in this browser'],
+    ['Salvar seu progresso em arquivo JSON', 'Save your progress to JSON file'],
+    ['Metrônomo', 'Metronome'],
+    ['Velocidade', 'Speed'],
+    ['Módulo', 'Module'],
+    ['Nível', 'Level'],
+    ['Repetir', 'Repeat'],
+    ['Parar', 'Stop'],
+    ['Pausar', 'Pause'],
+    ['Tocar', 'Play'],
+    ['Catálogo', 'Catalog'],
+    ['Praticar', 'Practice'],
+    ['Exercício', 'Exercise'],
+    ['Exercícios', 'Exercises'],
+    ['Rudimento', 'Rudiment'],
+    ['Rudimentos', 'Rudiments'],
+    ['Virada', 'Fill'],
+    ['Viradas', 'Fills'],
+    ['Música', 'Song'],
+    ['Músicas', 'Songs'],
+    ['Curta', 'Short'],
+    ['Média', 'Medium'],
+    ['Longa', 'Long'],
+    ['Fácil', 'Easy'],
+    ['Difícil', 'Hard'],
+    ['Bumbo', 'Kick'],
+    ['Caixa', 'Snare'],
+    ['Chimbal', 'Hi-Hat'],
+    ['Prato de Ataque', 'Crash'],
+    ['Prato de Condução', 'Ride'],
+    ['Surdo', 'Floor Tom'],
+    ['Direita', 'Right'],
+    ['Esquerda', 'Left'],
+    ['Semínimas', 'Quarter Notes'],
+    ['Colcheias', 'Eighth Notes'],
+    ['Semicolcheias', 'Sixteenth Notes'],
+    ['Tercinas', 'Triplets'],
+    ['Acentos', 'Accents'],
+    ['Buscar', 'Search'],
+    ['Filtrar', 'Filter'],
+    ['Limpar', 'Clear'],
+    ['Exportar', 'Export'],
+    ['Importar', 'Import'],
+    ['Configurações', 'Settings'],
+    ['Volume', 'Volume'],
+    ['Guia', 'Guide'],
+    ['Silenciar', 'Mute']
+  ];
+
+  const origText = new WeakMap();
+
+  function translateText(str) {
+    let out = str;
+    for (const [pt, en] of dict) {
+      if (out.includes(pt)) {
+        out = out.split(pt).join(en);
+      }
+    }
+    return out;
+  }
+
+  function applyToNode(root) {
+    if (lang !== 'en') return;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    let node;
+    while ((node = walker.nextNode())) {
+      const parent = node.parentElement;
+      if (!parent || parent.tagName === 'SCRIPT' || parent.tagName === 'STYLE' || parent.id === 'portal-lang-pill') continue;
+      if (!origText.has(node)) origText.set(node, node.nodeValue);
+      const translated = translateText(origText.get(node));
+      if (node.nodeValue !== translated) node.nodeValue = translated;
+    }
+    if (root.querySelectorAll) {
+      root.querySelectorAll('[placeholder],[title]').forEach((el) => {
+        if (el.placeholder) el.placeholder = translateText(el.placeholder);
+        if (el.title) el.title = translateText(el.title);
+      });
+    }
+  }
+
+  function createPill() {
+    const box = document.createElement('div');
+    box.id = 'portal-lang-pill';
+    box.style.cssText = 'position:fixed;bottom:14px;right:14px;z-index:9999;display:flex;gap:4px;background:#0f172a;border:1px solid rgba(148,163,184,0.35);padding:4px;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,0.4);font-family:sans-serif;';
+    const mkBtn = (code, label) => {
+      const b = document.createElement('button');
+      b.textContent = label;
+      b.style.cssText = `border:none;border-radius:7px;padding:5px 9px;font-size:12px;font-weight:700;cursor:pointer;background:${lang === code ? '#f59e0b' : 'transparent'};color:${lang === code ? '#0b0f19' : '#cbd5e1'};`;
+      b.onclick = () => {
+        try { localStorage.setItem('bateria_zero_lang', code); } catch (_) {}
+        const u = new URL(window.location.href);
+        u.searchParams.set('lang', code);
+        window.location.href = u.toString();
+      };
+      return b;
+    };
+    box.appendChild(mkBtn('pt', '🇧🇷 PT'));
+    box.appendChild(mkBtn('en', '🇺🇸 EN'));
+    document.body.appendChild(box);
+  }
+
+  function initBridge() {
+    createPill();
+    if (lang === 'en') {
+      document.documentElement.lang = 'en';
+      applyToNode(document.body);
+      const obs = new MutationObserver((muts) => {
+        muts.forEach((m) => m.addedNodes.forEach((n) => {
+          if (n.nodeType === 1) applyToNode(n);
+        }));
+      });
+      obs.observe(document.body, { childList: true, subtree: true });
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initBridge);
+  } else {
+    initBridge();
+  }
+})();
+</script>
 </body>
 </html>
