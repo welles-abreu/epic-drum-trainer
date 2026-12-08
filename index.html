@@ -2005,22 +2005,80 @@
   style.textContent = `
     body { top: 0 !important; }
     .goog-te-banner-frame, iframe.goog-te-banner-frame, .VIpgJd-ZVi9od-ORHb-OEVmcd, #goog-gt-tt { display: none !important; }
-    body.portal-view-tablet { max-width: 840px !important; margin: 0 auto !important; overflow-x: hidden; }
-    body.portal-view-mobile { max-width: 430px !important; margin: 0 auto !important; overflow-x: hidden; }
-    body.portal-view-mobile .grid, body.portal-view-mobile [class*="grid-cols-"] { grid-template-columns: 1fr !important; }
-    @media (max-width: 768px) {
+
+    /* Ajustes de tela específicos para PC, Tablet e Celular em todos os 4 projetos */
+    body.portal-view-tablet {
+      max-width: 840px !important;
+      margin: 0 auto !important;
+      overflow-x: hidden;
+      border-left: 1px solid rgba(148,163,184,0.2);
+      border-right: 1px solid rgba(148,163,184,0.2);
+    }
+    body.portal-view-tablet .app-shell,
+    body.portal-view-tablet main,
+    body.portal-view-tablet [class*="lg:grid-cols-12"] {
+      grid-template-columns: 1fr !important;
+    }
+    body.portal-view-tablet [class*="lg:col-span-"] {
+      grid-column: 1 / -1 !important;
+    }
+    body.portal-view-tablet aside.sidebar {
+      max-height: 300px !important;
+      border-right: none !important;
+      border-bottom: 1px solid rgba(148,163,184,0.2);
+    }
+
+    body.portal-view-mobile {
+      max-width: 430px !important;
+      margin: 0 auto !important;
+      overflow-x: hidden;
+      border-left: 1px solid rgba(148,163,184,0.2);
+      border-right: 1px solid rgba(148,163,184,0.2);
+    }
+    body.portal-view-mobile .app-shell,
+    body.portal-view-mobile main,
+    body.portal-view-mobile .grid,
+    body.portal-view-mobile [class*="grid-cols-"] {
+      grid-template-columns: 1fr !important;
+    }
+    body.portal-view-mobile [class*="col-span-"] {
+      grid-column: 1 / -1 !important;
+    }
+    body.portal-view-mobile aside.sidebar {
+      max-height: 260px !important;
+      border-right: none !important;
+      border-bottom: 1px solid rgba(148,163,184,0.2);
+    }
+    body.portal-view-mobile header {
+      flex-wrap: wrap !important;
+      gap: 8px !important;
+    }
+
+    @media (max-width: 860px) {
       canvas, svg { max-width: 100% !important; height: auto !important; }
       button, input[type="range"] { touch-action: manipulation; }
     }
+
+    #portal-lang-pill {
+      position: fixed; bottom: 12px; right: 12px; z-index: 9999;
+      display: flex; flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 4px;
+      background: rgba(15, 23, 42, 0.96); border: 1px solid rgba(245, 158, 11, 0.55);
+      padding: 5px 8px; border-radius: 12px; box-shadow: 0 10px 28px rgba(0,0,0,0.55);
+      font-family: Inter, system-ui, sans-serif; max-width: calc(100vw - 24px); overflow-x: auto;
+    }
+    #portal-lang-pill button, #portal-lang-pill a {
+      white-space: nowrap; flex-shrink: 0;
+    }
+
     #portal-hover-tip {
-      position: fixed; z-index: 99999; max-width: 290px; pointer-events: none;
-      background: rgba(15, 23, 42, 0.96); color: #e2e8f0;
-      border: 1px solid rgba(245, 158, 11, 0.7); border-radius: 10px;
-      padding: 8px 11px; font-size: 12px; line-height: 1.4;
-      box-shadow: 0 10px 28px rgba(0,0,0,0.5); font-family: sans-serif;
+      position: fixed; z-index: 99999; max-width: 300px; pointer-events: none;
+      background: rgba(15, 23, 42, 0.97); color: #e2e8f0;
+      border: 1px solid rgba(245, 158, 11, 0.75); border-radius: 12px;
+      padding: 9px 12px; font-size: 12px; line-height: 1.45;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.55); font-family: Inter, system-ui, sans-serif;
     }
     #portal-hover-tip.hidden { display: none; }
-    #portal-hover-tip strong { display: block; color: #fcd34d; margin-bottom: 3px; font-size: 13px; }
+    #portal-hover-tip strong { display: block; color: #fcd34d; margin-bottom: 4px; font-size: 13px; }
     #portal-hover-tip .lbl { color: #60a5fa; font-weight: 700; }
   `;
   document.head.appendChild(style);
@@ -2151,28 +2209,27 @@
     const box = document.createElement('div');
     box.id = 'portal-lang-pill';
     box.setAttribute('translate', 'no');
-    box.style.cssText = 'position:fixed;bottom:14px;right:14px;z-index:9999;display:flex;flex-wrap:wrap;align-items:center;gap:4px;background:#0f172a;border:1px solid rgba(245,158,11,0.5);padding:5px 7px;border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,0.5);font-family:sans-serif;';
 
     const portalLink = document.createElement('a');
     portalLink.href = lang === 'en'
       ? 'https://welles-abreu.github.io/portal-bateria-iniciantes/?lang=en'
       : 'https://welles-abreu.github.io/portal-bateria-iniciantes/';
-    portalLink.textContent = lang === 'en' ? '🥁 Drum Portal' : '🥁 Portal de Bateria';
+    portalLink.textContent = lang === 'en' ? '🥁 Drum Portal' : '🥁 Portal';
     portalLink.title = lang === 'en'
       ? 'Open the Bateria Zero Beginner Learning Portal'
       : 'Acessar o Portal de Aprendizagem Bateria Zero';
-    portalLink.style.cssText = 'display:inline-flex;align-items:center;text-decoration:none;border-radius:7px;padding:5px 10px;font-size:12px;font-weight:700;background:#10b981;color:#0b0f19;';
+    portalLink.style.cssText = 'display:inline-flex;align-items:center;text-decoration:none;border-radius:7px;padding:5px 9px;font-size:11px;font-weight:700;background:#10b981;color:#0b0f19;';
     box.appendChild(portalLink);
 
     const sep0 = document.createElement('span');
-    sep0.style.cssText = 'width:1px;height:18px;background:rgba(148,163,184,0.3);margin:0 3px;';
+    sep0.style.cssText = 'width:1px;height:18px;background:rgba(148,163,184,0.3);margin:0 2px;flex-shrink:0;';
     box.appendChild(sep0);
 
     const vmodes = [
-      ['auto', 'Auto', 'Ajuste automático / Auto'],
-      ['desktop', '🖥️', 'Tela PC / Desktop'],
-      ['tablet', '📱', 'Tela Tablet'],
-      ['mobile', '📲', 'Tela Celular / Mobile']
+      ['auto', 'Auto', 'Ajuste automático de tela'],
+      ['desktop', '🖥️', 'Visualização Computador'],
+      ['tablet', '📱', 'Visualização Tablet'],
+      ['mobile', '📲', 'Visualização Celular']
     ];
     vmodes.forEach(([m, label, tip]) => {
       const b = document.createElement('button');
@@ -2185,13 +2242,13 @@
     });
 
     const sep = document.createElement('span');
-    sep.style.cssText = 'width:1px;height:18px;background:rgba(148,163,184,0.3);margin:0 3px;';
+    sep.style.cssText = 'width:1px;height:18px;background:rgba(148,163,184,0.3);margin:0 2px;flex-shrink:0;';
     box.appendChild(sep);
 
     const mkLangBtn = (code, label) => {
       const b = document.createElement('button');
       b.textContent = label;
-      b.style.cssText = `border:none;border-radius:7px;padding:5px 10px;font-size:12px;font-weight:700;cursor:pointer;background:${lang === code ? '#f59e0b' : 'transparent'};color:${lang === code ? '#0b0f19' : '#cbd5e1'};`;
+      b.style.cssText = `border:none;border-radius:7px;padding:5px 9px;font-size:11px;font-weight:700;cursor:pointer;background:${lang === code ? '#f59e0b' : 'transparent'};color:${lang === code ? '#0b0f19' : '#cbd5e1'};`;
       b.onclick = () => {
         try { localStorage.setItem('bateria_zero_lang', code); } catch (_) {}
         if (code === 'pt') setGoogTransCookie('');
@@ -2202,8 +2259,8 @@
       };
       return b;
     };
-    box.appendChild(mkLangBtn('pt', '🇧🇷 Português'));
-    box.appendChild(mkLangBtn('en', '🇺🇸 Read in English'));
+    box.appendChild(mkLangBtn('pt', '🇧🇷 PT'));
+    box.appendChild(mkLangBtn('en', '🇺🇸 EN'));
     document.body.appendChild(box);
     applyViewMode(viewMode);
   }
@@ -2216,34 +2273,73 @@
     document.body.appendChild(tipBox);
 
     function getTipFor(el) {
-      const txt = (el.getAttribute('aria-label') || el.title || el.textContent || '').trim().slice(0, 60);
+      const id = (el.id || '').toLowerCase();
+      const cls = (typeof el.className === 'string' ? el.className : '').toLowerCase();
+      const rawTxt = (el.getAttribute('aria-label') || el.title || el.textContent || '').trim();
+      const txt = rawTxt.replace(/\s+/g, ' ').slice(0, 55);
       const isEn = lang === 'en';
+
       if (el.tagName === 'CANVAS') {
         return {
-          t: isEn ? 'Interactive Visual Monitor / Score' : 'Monitor Visual / Partitura Interativa',
-          w: isEn ? 'Shows in real time which drum piece to hit and when.' : 'Mostra em tempo real qual peça tocar e o momento exato da batida.',
-          h: isEn ? 'Press Play and follow the moving highlight line.' : 'Dê Play e acompanhe a barra/cursor em movimento.'
+          t: isEn ? 'Visual Practice Monitor / Score' : 'Monitor Visual / Partitura Animada',
+          w: isEn ? 'Shows in real time which drum piece to play and the exact beat timing.' : 'Mostra em tempo real qual peça tocar e o momento exato de cada batida.',
+          h: isEn ? 'Press Play, watch the moving cursor/notes, and play along.' : 'Dê Play, acompanhe o cursor/notas na tela e toque junto.'
         };
       }
       if (el.tagName === 'SVG') {
         return {
-          t: isEn ? 'Visual Drum Diagram' : 'Diagrama Visual da Bateria',
-          w: isEn ? 'Illustrates the drum pieces, notation or exercise layout.' : 'Ilustra as peças da bateria, partitura ou desenho do exercício.',
-          h: isEn ? 'Watch the pieces light up or click to hear.' : 'Observe as peças acendendo ou clique para ouvir.'
+          t: isEn ? 'Drum Diagram / Visual Notation' : 'Diagrama Visual / Partitura',
+          w: isEn ? 'Illustrates the drum pieces, sticking (R/L), or exercise structure.' : 'Ilustra as peças da bateria, mãos (D/E) ou estrutura do exercício.',
+          h: isEn ? 'Follow the highlighted pieces as the beat plays.' : 'Observe as peças acendendo no ritmo da música.'
         };
       }
-      if (el.type === 'range') {
+      if (el.type === 'range' || id.includes('bpm') || cls.includes('bpm')) {
         return {
-          t: isEn ? 'Speed / Level Slider (BPM)' : 'Controle Deslizante (BPM / Volume)',
-          w: isEn ? 'Adjusts tempo speed or audio balance.' : 'Ajusta a velocidade (BPM) ou o volume do exercício.',
-          h: isEn ? 'Drag left to slow down (easier) or right to speed up.' : 'Arraste para a esquerda para treinar devagar ou direita para acelerar.'
+          t: isEn ? 'Speed Control (BPM)' : 'Controle de Velocidade (BPM)',
+          w: isEn ? 'Sets how fast or slow the exercise plays (beats per minute).' : 'Define a velocidade do exercício (batidas por minuto).',
+          h: isEn ? 'Start slow (60–75 BPM) and increase only when comfortable.' : 'Comece devagar (60–75 BPM) e só aumente quando tocar sem errar.'
+        };
+      }
+      if (id.includes('play') || txt.toLowerCase().includes('tocar') || txt.toLowerCase().includes('play')) {
+        return {
+          t: isEn ? 'Play / Pause Practice' : 'Iniciar / Pausar Treino',
+          w: isEn ? 'Starts or pauses the drum audio and visual guide.' : 'Inicia ou pausa o áudio guia e a animação visual do exercício.',
+          h: isEn ? 'Click to start counting 1-2-3-4 and playing along.' : 'Clique para começar a contar o tempo e tocar junto.'
+        };
+      }
+      if (id.includes('master') || txt.toLowerCase().includes('dominad') || txt.toLowerCase().includes('conclu')) {
+        return {
+          t: isEn ? 'Mark as Mastered / Completed' : 'Marcar como Dominado / Concluído',
+          w: isEn ? 'Saves your learning progress in this browser.' : 'Salva seu progresso de aprendizado neste navegador.',
+          h: isEn ? 'Click once you can play the exercise cleanly at target speed.' : 'Clique quando conseguir tocar o exercício limpo sem errar.'
+        };
+      }
+      if (txt.toLowerCase().includes('loop') || txt.toLowerCase().includes('contexto') || txt.toLowerCase().includes('simplific') || txt.toLowerCase().includes('original')) {
+        return {
+          t: txt,
+          w: isEn ? 'Switches the practice mode or repeats a specific section.' : 'Alterna o modo de estudo ou repete um trecho específico.',
+          h: isEn ? 'Use Simplified/Context mode first, then advance when ready.' : 'Use o modo mais fácil/contextual primeiro e evolua aos poucos.'
+        };
+      }
+      if (id.includes('record') || txt.toLowerCase().includes('gravar')) {
+        return {
+          t: isEn ? 'Record Practice Video (.webm)' : 'Gravar Vídeo do Treino (.webm)',
+          w: isEn ? 'Captures the visual monitor + audio into a downloadable video.' : 'Grava o monitor visual com o áudio para você baixar e rever.',
+          h: isEn ? 'Click to start recording and click again to stop and save.' : 'Clique para iniciar a gravação e clique novamente para baixar.'
+        };
+      }
+      if (cls.includes('pad') || el.hasAttribute('data-sound') || el.hasAttribute('data-pad')) {
+        return {
+          t: txt || (isEn ? 'Interactive Drum Pad' : 'Pad Interativo de Bateria'),
+          w: isEn ? 'Triggers the drum sound immediately so you can test or play.' : 'Toca o som da peça na hora para você testar ou acompanhar.',
+          h: isEn ? 'Click, tap, or press the shown keyboard shortcut.' : 'Clique, toque na tela ou use a tecla indicada.'
         };
       }
       if (txt) {
         return {
           t: txt,
-          w: isEn ? 'Interactive control or visual pad for your drum practice.' : 'Controle ou elemento interativo para seu treino de bateria.',
-          h: isEn ? 'Click or tap to activate and hear/see the response.' : 'Clique ou toque para acionar e acompanhar o resultado na tela.'
+          w: isEn ? 'Interactive control for customizing your drum practice.' : 'Botão/controle interativo para ajustar seu treino de bateria.',
+          h: isEn ? 'Click or tap to activate this option.' : 'Clique ou toque para ativar esta função.'
         };
       }
       return null;
@@ -2265,18 +2361,18 @@
     }
 
     document.addEventListener('mouseover', (e) => {
-      const target = e.target.closest('canvas, svg, button, input[type="range"], [data-sound], [data-pad]');
+      const target = e.target.closest('canvas, svg, button, input[type="range"], [data-sound], [data-pad], .module-progress-pill');
       if (!target || target.closest('#portal-lang-pill')) return;
       show(target, e.clientX, e.clientY);
     });
     document.addEventListener('mousemove', (e) => {
       if (tipBox.classList.contains('hidden')) return;
-      const target = e.target.closest('canvas, svg, button, input[type="range"], [data-sound], [data-pad]');
+      const target = e.target.closest('canvas, svg, button, input[type="range"], [data-sound], [data-pad], .module-progress-pill');
       if (target && !target.closest('#portal-lang-pill')) show(target, e.clientX, e.clientY);
       else tipBox.classList.add('hidden');
     });
     document.addEventListener('mouseout', (e) => {
-      if (!e.relatedTarget || !e.relatedTarget.closest || !e.relatedTarget.closest('canvas, svg, button, input[type="range"]')) {
+      if (!e.relatedTarget || !e.relatedTarget.closest || !e.relatedTarget.closest('canvas, svg, button, input[type="range"], .module-progress-pill')) {
         tipBox.classList.add('hidden');
       }
     });
