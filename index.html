@@ -4,7 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <title>Epic (Faith No More) — Drum Trainer Studio</title>
-  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <meta name="description" content="Treinador interativo de bateria para Epic (Faith No More) com partitura em tempo real, sequenciador de 106 compassos, bateria virtual e sincronização com vídeo." />
+  <link rel="canonical" href="https://welles-abreu.github.io/epic-drum-trainer/" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Epic (Faith No More) — Drum Trainer Studio" />
+  <meta property="og:description" content="Treinador interativo de bateria para Epic (Faith No More) com partitura em tempo real, sequenciador de 106 compassos, bateria virtual e sincronização com vídeo." />
+  <meta property="og:url" content="https://welles-abreu.github.io/epic-drum-trainer/" />
+  <meta property="og:locale" content="pt_BR" />
+  <script src="https://cdn.tailwindcss.com"></script>
   <style>
     * { box-sizing: border-box; }
     button, input, select { touch-action: manipulation; }
@@ -22,10 +30,14 @@
     .pseudo-fullscreen { position: fixed !important; inset: 0 !important; z-index: 9999 !important; background: var(--background) !important; display: flex !important; align-items: center !important; justify-content: center !important; padding: 8px !important; border-radius: 0 !important; }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+    .skip-link { position: absolute; top: -48px; left: 16px; z-index: 99999; background: #f59e0b; color: #0f172a; font-weight: 700; padding: 8px 14px; border-radius: 8px; text-decoration: none; transition: top 0.15s ease; }
+    .skip-link:focus { top: 12px; }
+    :focus-visible { outline: 2px solid #f59e0b; outline-offset: 2px; }
   </style>
 </head>
-<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-2 sm:p-3 md:p-4 m-0 select-none">
-  <div class="max-w-7xl mx-auto space-y-2.5 sm:space-y-3">
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-2 sm:p-3 md:p-4 m-0">
+  <a class="skip-link" href="#main-content">Pular para o conteúdo principal</a>
+  <div id="main-content" class="max-w-7xl mx-auto space-y-2.5 sm:space-y-3">
 
     <!-- HEADER & MODO DA MÚSICA -->
     <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-2.5 sm:p-3 flex flex-col md:flex-row md:items-center md:justify-between gap-2.5 sm:gap-3">
@@ -1930,15 +1942,22 @@
 
     function loadYoutubeVideo() {
       const raw = document.getElementById('ytVideoIdInput').value.trim();
-      let videoId = raw;
-      const match = raw.match(/(?:v=|youtu\.be\/|embed\/)([a-zA-Z0-9_-]{11})/);
-      if (match) videoId = match[1];
+      const match = raw.match(/(?:v=|youtu\.be\/|embed\/)([a-zA-Z0-9_-]{11})/) || raw.match(/^([a-zA-Z0-9_-]{11})$/);
       const wrapper = document.getElementById('ytEmbedWrapper');
-      wrapper.innerHTML = `
-        <iframe class="w-full h-full"
-          src="https://www.youtube.com/embed/${videoId}?enablejsapi=1&rel=0"
-          allow="autoplay; encrypted-media" allowfullscreen></iframe>
-      `;
+      if (!match) {
+        const msg = document.createElement('p');
+        msg.className = 'text-xs text-red-400 p-3 text-center';
+        msg.textContent = 'ID ou URL do YouTube inválido. Informe um link válido ou ID de 11 caracteres.';
+        wrapper.replaceChildren(msg);
+        return;
+      }
+      const videoId = match[1];
+      const iframe = document.createElement('iframe');
+      iframe.className = 'w-full h-full';
+      iframe.src = `https://www.youtube.com/embed/${videoId}?enablejsapi=1&rel=0`;
+      iframe.setAttribute('allow', 'autoplay; encrypted-media');
+      iframe.setAttribute('allowfullscreen', '');
+      wrapper.replaceChildren(iframe);
     }
 
     function adjustMediaOffset(delta) {
@@ -2156,11 +2175,11 @@
 
   function setGoogTransCookie(val) {
     if (val) {
-      document.cookie = 'googtrans=' + val + ';path=/';
-      document.cookie = 'googtrans=' + val + ';domain=' + location.hostname + ';path=/';
+      document.cookie = 'googtrans=' + val + ';path=/;SameSite=Lax';
+      document.cookie = 'googtrans=' + val + ';domain=' + location.hostname + ';path=/;SameSite=Lax';
     } else {
-      document.cookie = 'googtrans=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/';
-      document.cookie = 'googtrans=;expires=Thu, 01 Jan 1970 00:00:00 GMT;domain=' + location.hostname + ';path=/';
+      document.cookie = 'googtrans=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/;SameSite=Lax';
+      document.cookie = 'googtrans=;expires=Thu, 01 Jan 1970 00:00:00 GMT;domain=' + location.hostname + ';path=/;SameSite=Lax';
     }
   }
 
@@ -2350,7 +2369,19 @@
       if (!info) return;
       const wLbl = lang === 'en' ? 'What it’s for:' : 'Para que serve:';
       const hLbl = lang === 'en' ? 'How to use:' : 'Como usar:';
-      tipBox.innerHTML = `<strong>${info.t}</strong><div><span class="lbl">${wLbl}</span> ${info.w}</div><div><span class="lbl">${hLbl}</span> ${info.h}</div>`;
+      const strong = document.createElement('strong');
+      strong.textContent = info.t;
+      const d1 = document.createElement('div');
+      const s1 = document.createElement('span');
+      s1.className = 'lbl';
+      s1.textContent = wLbl + ' ';
+      d1.append(s1, document.createTextNode(info.w));
+      const d2 = document.createElement('div');
+      const s2 = document.createElement('span');
+      s2.className = 'lbl';
+      s2.textContent = hLbl + ' ';
+      d2.append(s2, document.createTextNode(info.h));
+      tipBox.replaceChildren(strong, d1, d2);
       tipBox.classList.remove('hidden');
       const r = tipBox.getBoundingClientRect();
       let left = x + 14, top = y + 14;
